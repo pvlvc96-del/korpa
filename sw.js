@@ -1,5 +1,5 @@
 // Service worker: offline keš + push obaveštenja
-const VERSION = 'korpa-v1';
+const VERSION = 'korpa-v2';
 const SHELL = ['./', './index.html', './style.css', './app.js', './catalog.js', './config.js',
   './manifest.webmanifest', './icons/icon-192.png'];
 

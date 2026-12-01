@@ -498,17 +498,75 @@ async function syncPushSub() {
 // ======================================================================
 //  Donji panel (sheet)
 // ======================================================================
+let sheetOpen = false;
+let ignorePop = false;
 function openSheet(html, handlers = {}) {
   S.sheetH = handlers;
-  $('#sheet').innerHTML = `<div class="grab"></div>${html}`;
+  const sh = $('#sheet');
+  sh.innerHTML = `<div class="grab"></div><button class="sheet-x" data-act="__close" aria-label="Zatvori">✕</button>${html}`;
+  sh.style.transform = ''; sh.scrollTop = 0;
   $('#sheetWrap').classList.remove('hidden');
+  if (!sheetOpen) {
+    sheetOpen = true;
+    try { history.pushState({ sheet: 1 }, ''); } catch {}   // "nazad" gest zatvara panel
+  }
 }
-function closeSheet() { $('#sheetWrap').classList.add('hidden'); $('#sheet').innerHTML = ''; S.sheetH = {}; }
+function hideSheetUI() {
+  sheetOpen = false;
+  $('#sheetWrap').classList.add('hidden'); $('#sheet').innerHTML = ''; S.sheetH = {};
+}
+function closeSheet() {
+  if (!sheetOpen) return;
+  hideSheetUI();
+  if (history.state?.sheet) { ignorePop = true; history.back(); }
+}
+window.addEventListener('popstate', () => {
+  if (ignorePop) { ignorePop = false; return; }
+  if (sheetOpen) hideSheetUI();
+});
 $('#sheetWrap .sheet-bg').addEventListener('click', closeSheet);
 $('#sheet').addEventListener('click', (e) => {
   const b = e.target.closest('[data-act]'); if (!b) return;
+  if (b.dataset.act === '__close') return closeSheet();
   S.sheetH[b.dataset.act]?.(b, e);
 });
+
+// prevlačenje panela nadole ili udesno → zatvaranje
+(() => {
+  const sh = $('#sheet');
+  let x0 = 0, y0 = 0, dir = null, active = false;
+  sh.addEventListener('touchstart', (e) => {
+    if (e.target.closest('input, textarea')) { active = false; return; }
+    const t = e.touches[0]; x0 = t.clientX; y0 = t.clientY; dir = null; active = true;
+    sh.style.transition = 'none';
+  }, { passive: true });
+  sh.addEventListener('touchmove', (e) => {
+    if (!active) return;
+    const t = e.touches[0]; const dx = t.clientX - x0; const dy = t.clientY - y0;
+    if (!dir && (Math.abs(dx) > 10 || Math.abs(dy) > 10)) {
+      if (Math.abs(dx) > Math.abs(dy) && dx > 0) dir = 'x';
+      else if (dy > 0 && sh.scrollTop <= 0) dir = 'y';
+      else { active = false; return; }
+    }
+    if (dir === 'x') sh.style.transform = `translateX(${Math.max(0, dx)}px)`;
+    if (dir === 'y') sh.style.transform = `translateY(${Math.max(0, dy)}px)`;
+    if (dir && e.cancelable) e.preventDefault();
+  }, { passive: false });
+  sh.addEventListener('touchend', (e) => {
+    if (!active || !dir) { sh.style.transition = ''; return; }
+    const t = e.changedTouches[0];
+    const d = dir === 'x' ? t.clientX - x0 : t.clientY - y0;
+    sh.style.transition = 'transform .2s ease-out';
+    if (d > 90) {
+      sh.style.transform = dir === 'x' ? 'translateX(100%)' : 'translateY(100%)';
+      setTimeout(() => { sh.style.transition = ''; closeSheet(); }, 180);
+    } else {
+      sh.style.transform = '';
+      setTimeout(() => { sh.style.transition = ''; }, 200);
+    }
+    active = false; dir = null;
+  });
+})();
 
 function catGrid(sel) {
   return `<div class="cats">${CATEGORIES.map((c) =>

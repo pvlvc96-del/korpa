@@ -83,10 +83,13 @@ main { padding: 4px 14px calc(var(--safe-bottom) + 40px); }
 /* ---------- sheet (donji panel) ---------- */
 .sheet-wrap { position: fixed; inset: 0; z-index: 50; }
 .sheet-bg { position: absolute; inset: 0; background: rgba(0,0,0,.35); }
-.sheet { position: absolute; left: 0; right: 0; bottom: 0; max-height: 92vh; overflow-y: auto; background: var(--card);
+.sheet { position: absolute; left: 0; right: 0; bottom: 0; max-height: 85vh; overflow-y: auto; overscroll-behavior: contain; background: var(--card);
   border-radius: 18px 18px 0 0; padding: 8px 16px calc(var(--safe-bottom) + 16px); animation: up .2s ease-out; }
 @keyframes up { from { transform: translateY(40px); opacity: .4; } }
-.grab { width: 40px; height: 5px; border-radius: 3px; background: var(--line); margin: 4px auto 12px; }
+.grab { width: 44px; height: 5px; border-radius: 3px; background: var(--muted); opacity: .5; margin: 4px auto 12px; }
+.sheet-x { position: absolute; top: 12px; right: 12px; width: 36px; height: 36px; border-radius: 18px;
+  background: var(--bg); color: var(--muted); font-size: 18px; display: grid; place-items: center; z-index: 2; }
+.sheet h2 { padding-right: 44px; }
 .sheet h2 { margin: 0 0 12px; font-size: 20px; }
 .sheet h3 { margin: 18px 0 8px; font-size: 13px; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; }
 .field { display: block; margin-bottom: 10px; }

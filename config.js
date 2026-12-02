@@ -7,5 +7,5 @@ export const CONFIG = {
   SUPABASE_KEY: 'sb_publishable_3hrx-5Wd2qEPXlrQyfilvA_yT4sERoU',
 
   // Javni VAPID ključ (dobiješ ga na stranici vapid.html)
-  VAPID_PUBLIC_KEY: 'BBV4NqNxxfJr1NduXx6BD3vQ13YAeDIFpWZw89kktCzchpDk9NY5DabC4QDR02mTiFupnoTkByRzKtw_NJj1a-I',
+  VAPID_PUBLIC_KEY: 'BE2Q1be2pRNUvrX6oJxHhfYOI80DENqX8HYI9UD8eOZjB618Kk1gzKiVQPeyWhgup7Gq0cX70KqvPPcgFJE2pQU',
 };

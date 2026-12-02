@@ -470,8 +470,18 @@ const b64ToU8 = (b64) => {
 
 async function subscribePush() {
   const reg = await navigator.serviceWorker.ready;
+  const want = b64ToU8(CONFIG.VAPID_PUBLIC_KEY);
   let sub = await reg.pushManager.getSubscription();
-  if (!sub) sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64ToU8(CONFIG.VAPID_PUBLIC_KEY) });
+  if (sub) {
+    // ako je VAPID ključ promenjen – stara pretplata više ne važi, napravi novu
+    const raw = sub.options?.applicationServerKey;
+    const have = raw ? new Uint8Array(raw) : null;
+    const differs = have ? (have.length !== want.length || have.some((b, i) => b !== want[i]))
+      : ls.get('vapid') !== CONFIG.VAPID_PUBLIC_KEY;
+    if (differs) { await sub.unsubscribe().catch(() => {}); sub = null; }
+  }
+  if (!sub) sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: want });
+  ls.set('vapid', CONFIG.VAPID_PUBLIC_KEY);
   const j = sub.toJSON();
   const { error } = await sb.rpc('save_push_sub', { p_endpoint: j.endpoint, p_p256dh: j.keys.p256dh, p_auth: j.keys.auth });
   if (error) throw error;
